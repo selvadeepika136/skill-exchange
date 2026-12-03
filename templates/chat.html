@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 15px;">
+        <div>
+            <h3 style="margin: 0; color: #2563eb;">💬 Chat with {{ partner_name }}</h3>
+            <small style="color: #64748b;">Skill Exchange Topic: <strong>{{ req['skill_name'] }}</strong></small>
+        </div>
+        <a href="/dashboard" class="btn" style="background: #64748b;">← Back to Dashboard</a>
+    </div>
+
+    <!-- Chat Messages Box -->
+    <div id="chat-box" style="height: 350px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+        {% for msg in messages %}
+            <div style="margin-bottom: 12px; text-align: {{ 'right' if msg['sender_id'] == session['user_id'] else 'left' }};">
+                <div style="display: inline-block; max-width: 70%; padding: 10px 14px; border-radius: 10px; background: {{ '#2563eb' if msg['sender_id'] == session['user_id'] else '#e2e8f0' }}; color: {{ 'white' if msg['sender_id'] == session['user_id'] else '#1e293b' }};">
+                    <div style="font-size: 11px; opacity: 0.8; margin-bottom: 3px;">{{ msg['sender_name'] }}</div>
+                    <div>{{ msg['content'] }}</div>
+                </div>
+            </div>
+        {% else %}
+            <p style="text-align: center; color: #94a3b8; margin-top: 120px;">Say hello to start coordinating your skill exchange session!</p>
+        {% endfor %}
+    </div>
+
+    <!-- Send Message Form -->
+    <form method="POST" style="display: flex; gap: 10px;">
+        <input type="text" name="content" placeholder="Type your message here..." required autocomplete="off">
+        <button type="submit" class="btn">Send</button>
+    </form>
+</div>
+
+<!-- JavaScript Auto-Refresh for Chat -->
+<script>
+    const chatBox = document.getElementById("chat-box");
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    const currentUserId = {{ session['user_id'] }};
+    const requestId = {{ req['id'] }};
+
+    setInterval(async () => {
+        const res = await fetch(`/api/messages/${requestId}`);
+        const messages = await res.json();
+        if (messages.length > 0) {
+            chatBox.innerHTML = messages.map(msg => {
+                const isMe = msg.sender_id === currentUserId;
+                return `
+                    <div style="margin-bottom: 12px; text-align: ${isMe ? 'right' : 'left'};">
+                        <div style="display: inline-block; max-width: 70%; padding: 10px 14px; border-radius: 10px; background: ${isMe ? '#2563eb' : '#e2e8f0'}; color: ${isMe ? 'white' : '#1e293b'};">
+                            <div style="font-size: 11px; opacity: 0.8; margin-bottom: 3px;">${msg.sender_name}</div>
+                            <div>${msg.content}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    }, 3000);
+</script>
+
+{% endblock %}

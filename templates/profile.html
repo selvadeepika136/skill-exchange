@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="grid-2">
+    <!-- Left Column: Profile Info -->
+    <div class="card" style="text-align: center; height: fit-content;">
+        <div style="width: 70px; height: 70px; border-radius: 50%; background: #2563eb; color: white; font-size: 28px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+            {{ user['name'] | upper }}
+        </div>
+        <h2 style="margin: 0;">{{ user['name'] }}</h2>
+        <p style="color: #64748b; margin: 4px 0 12px;">{{ user['department'] }}</p>
+        <span class="badge badge-star">⭐ Rating: {{ "%.1f"|format(user['avg_rating']) }} / 5.0</span>
+        <p style="font-size: 14px; color: #475569; margin-top: 15px;">{{ user['bio'] or 'No bio added yet.' }}</p>
+    </div>
+
+    <!-- Right Column: Add Skill Form + Listed Skills -->
+    <div>
+        <div class="card">
+            <h3 style="margin-top: 0; color: #2563eb;">+ Add a Skill You Can Teach</h3>
+            <form method="POST">
+                <div class="form-group">
+                    <label>Skill Name</label>
+                    <input type="text" name="skill_name" placeholder="e.g., Python Programming, Adobe Photoshop" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category" required>
+                            <option value="Programming">Programming</option>
+                            <option value="Design">Design</option>
+                            <option value="Academics">Academics</option>
+                            <option value="Languages">Languages</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Proficiency Level</label>
+                        <select name="proficiency" required>
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>What will you teach? (Short description)</label>
+                    <input type="text" name="description" placeholder="e.g., Basics of Flask, SQLite, and building web apps">
+                </div>
+                <button type="submit" class="btn btn-success">Add Skill</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top: 0;">My Teachable Skills</h3>
+            {% for skill in skills %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e2e8f0;">
+                    <div>
+                        <strong>{{ skill['skill_name'] }}</strong> <span class="badge">{{ skill['category'] }}</span> <span class="badge">{{ skill['proficiency'] }}</span>
+                        <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">{{ skill['description'] }}</p>
+                    </div>
+                    <form method="POST" action="/delete_skill/{{ skill['id'] }}">
+                        <button type="submit" class="btn btn-danger">Remove</button>
+                    </form>
+                </div>
+            {% else %}
+                <p style="color: #64748b;">No skills added yet. Use the form above to add one!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

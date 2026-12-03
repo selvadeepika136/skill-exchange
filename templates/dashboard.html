@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 style="color: #2563eb; margin-bottom: 20px;">Learning Partner Requests & Messages</h2>
+
+<!-- Incoming Requests (Others want to learn from you) -->
+<div class="card">
+    <h3 style="margin-top: 0;">📥 Incoming Requests (Students wanting to learn from you)</h3>
+    {% for r in incoming %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #e2e8f0;">
+            <div>
+                <strong>{{ r['sender_name'] }}</strong> ({{ r['department'] }}) wants to learn <strong>{{ r['skill_name'] }}</strong>
+                <div style="margin-top: 5px;">
+                    <span class="badge">Status: {{ r['status'] | upper }}</span>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                {% if r['status'] == 'pending' %}
+                    <form method="POST" action="/update_request/{{ r['id'] }}/accepted">
+                        <button type="submit" class="btn btn-success">Accept</button>
+                    </form>
+                    <form method="POST" action="/update_request/{{ r['id'] }}/declined">
+                        <button type="submit" class="btn btn-danger" style="padding: 10px 14px; font-size: 14px;">Decline</button>
+                    </form>
+                {% elif r['status'] in ['accepted', 'completed'] %}
+                    <a href="/chat/{{ r['id'] }}" class="btn">💬 Open Chat</a>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <p style="color: #64748b;">No incoming requests yet.</p>
+    {% endfor %}
+</div>
+
+<!-- Outgoing Requests (You asked to learn from others) -->
+<div class="card">
+    <h3 style="margin-top: 0;">📤 Outgoing Requests (Skills you requested to learn)</h3>
+    {% for r in outgoing %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #e2e8f0;">
+            <div>
+                Requested <strong>{{ r['skill_name'] }}</strong> from <strong>{{ r['receiver_name'] }}</strong> ({{ r['department'] }})
+                <div style="margin-top: 5px;">
+                    <span class="badge">Status: {{ r['status'] | upper }}</span>
+                </div>
+            </div>
+            <div>
+                {% if r['status'] in ['accepted', 'completed'] %}
+                    <a href="/chat/{{ r['id'] }}" class="btn">💬 Open Chat</a>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <p style="color: #64748b;">You haven't requested any learning partners yet. Visit <a href="/">Explore Skills</a>!</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

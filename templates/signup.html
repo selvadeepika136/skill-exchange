@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm p-4">
+            <h3 class="fw-bold text-center text-primary mb-3">Create Student Account</h3>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g., Priya Sharma" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">College Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="priya@college.edu" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Department / Year</label>
+                    <input type="text" name="department" class="form-control" placeholder="e.g., CSE - 2nd Year" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Short Bio</label>
+                    <textarea name="bio" class="form-control" rows="2" placeholder="Tell others what you love learning or teaching..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">Sign Up</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

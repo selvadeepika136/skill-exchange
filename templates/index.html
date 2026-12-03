@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card" style="text-align: center;">
+    <h1 style="margin: 0; color: #2563eb;">Student Skill Exchange Platform</h1>
+    <p style="color: #64748b;">Teach what you know. Learn what you need. Zero money involved.</p>
+</div>
+
+<form method="GET" action="/" class="search-bar">
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search skills (e.g., Python, Photoshop, Public Speaking)...">
+    <select name="category" style="max-width: 200px;">
+        <option value="">All Categories</option>
+        <option value="Programming" {% if category_filter == 'Programming' %}selected{% endif %}>Programming</option>
+        <option value="Design" {% if category_filter == 'Design' %}selected{% endif %}>Design</option>
+        <option value="Academics" {% if category_filter == 'Academics' %}selected{% endif %}>Academics</option>
+        <option value="Languages" {% if category_filter == 'Languages' %}selected{% endif %}>Languages</option>
+        <option value="Other" {% if category_filter == 'Other' %}selected{% endif %}>Other</option>
+    </select>
+    <button type="submit" class="btn">Search</button>
+    {% if search_query or category_filter %}
+        <a href="/" class="btn" style="background: #64748b;">Reset</a>
+    {% endif %}
+</form>
+
+<div class="grid-3">
+    {% for skill in skills %}
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span class="badge">{{ skill['category'] }}</span>
+                    <span class="badge badge-star">⭐ {{ "%.1f"|format(skill['avg_rating']) }}</span>
+                </div>
+                <h3 style="margin: 5px 0;">{{ skill['skill_name'] }}</h3>
+                <p style="font-size: 13px; color: #475569;">{{ skill['description'] or 'Peer-to-peer skill mentoring.' }}</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; margin-top: 12px;">
+                <p style="margin: 0 0 10px 0; font-size: 13px;">
+                    <strong>Mentor:</strong> {{ skill['teacher_name'] }} ({{ skill['department'] }})<br>
+                    <strong>Level:</strong> {{ skill['proficiency'] }}
+                </p>
+                {% if session.get('user_id') and session['user_id'] != skill['user_id'] %}
+                    <form method="POST" action="/request_partner/{{ skill['id'] }}">
+                        <button type="submit" class="btn btn-success" style="width: 100%;">Request Learning Partner</button>
+                    </form>
+                {% elif not session.get('user_id') %}
+                    <a href="/login" class="btn" style="width: 100%; text-align: center;">Login to Request</a>
+                {% else %}
+                    <span class="badge" style="display: block; text-align: center;">Your Listed Skill</span>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="card" style="grid-column: 1 / -1; text-align: center;">
+            <p style="color: #64748b;">No skills found yet. Log in to your profile and add the first skill!</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
