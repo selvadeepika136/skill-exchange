@@ -15,7 +15,7 @@ SkillSwap is a web application designed to help students connect, share, and exc
 ## How to Run Locally
 1. Clone the repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/selvadeepika136/skill-exchange.git
    cd skill-exchange
    ```
 2. Install Flask (if not already installed):
